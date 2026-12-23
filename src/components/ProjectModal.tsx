@@ -127,6 +127,16 @@ export default function ProjectModal({
               )}
 
               <div className="flex flex-wrap justify-end gap-4">
+                {project.demoHref ? (
+                  <a
+                    href={project.demoHref}
+                    target="_blank"
+                    rel="noreferrer"
+                    className="font-mono text-sm text-accent-strong"
+                  >
+                    View live demo
+                  </a>
+                ) : null}
                 {project.videoHref ? (
                   <a
                     href={project.videoHref}

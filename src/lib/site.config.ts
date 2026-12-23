@@ -52,6 +52,8 @@ export type Project = {
   linkLabel?: string;
   /** Optional recorded walkthrough for the project detail modal. */
   videoHref?: string;
+  /** Optional live demo alongside the project's primary link. */
+  demoHref?: string;
 };
 
 export type Cert = {
@@ -277,6 +279,7 @@ export const site = {
         "A full-stack multi-vendor marketplace: sellers run their own storefronts, buyers browse and checkout with real payments, not just a CRUD demo.",
       tags: ["React", "Node.js", "MongoDB", "Razorpay"],
       href: "https://github.com/NakS15/saree",
+      demoHref: "https://sareebazaar-frontend.onrender.com/",
       context: "Personal project",
       highlights: [
         "Multi-vendor architecture with separate customer, vendor, and admin roles and dashboards.",
