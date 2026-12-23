@@ -126,20 +126,30 @@ export default function ProjectModal({
                 <span />
               )}
 
-              {project.href ? (
-                <a
-                  href={project.href}
-                  target="_blank"
-                  rel="noreferrer"
-                  className="group inline-flex items-center gap-1.5 font-mono text-sm text-accent-strong"
-                >
-                  View repository
-                  <ArrowUpRight
-                    weight="bold"
-                    className="h-4 w-4 transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5"
-                  />
-                </a>
-              ) : null}
+              <div className="flex flex-wrap justify-end gap-4">
+                {project.videoHref ? (
+                  <a
+                    href={project.videoHref}
+                    className="font-mono text-sm text-accent-strong"
+                  >
+                    Watch video
+                  </a>
+                ) : null}
+                {project.href ? (
+                  <a
+                    href={project.href}
+                    target="_blank"
+                    rel="noreferrer"
+                    className="group inline-flex items-center gap-1.5 font-mono text-sm text-accent-strong"
+                  >
+                    {project.linkLabel ? `View ${project.linkLabel.toLowerCase()}` : "View repository"}
+                    <ArrowUpRight
+                      weight="bold"
+                      className="h-4 w-4 transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5"
+                    />
+                  </a>
+                ) : null}
+              </div>
             </div>
           </motion.div>
         </motion.div>

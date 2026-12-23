@@ -48,6 +48,10 @@ export type Project = {
   context?: string;
   /** Optional extra depth (from resume bullets) shown only in the modal. */
   highlights?: string[];
+  /** Optional override for the modal's link text/aria-label when href isn't a repo (e.g. "Live demo"). */
+  linkLabel?: string;
+  /** Optional recorded walkthrough for the project detail modal. */
+  videoHref?: string;
 };
 
 export type Cert = {
@@ -235,6 +239,35 @@ export const site = {
       context: "Personal project",
       highlights: [
         "Built a functional MCP server exposing a custom tool to an LLM client, following the MCP spec, running end to end locally.",
+      ],
+    },
+
+    {
+      title: "TrellisLLM",
+      blurb:
+        "An LLM gateway console and proxy with tier-based model routing, guardrails, and semantic + exact response caching backed by pgvector and Redis.",
+      tags: ["Python", "FastAPI", "pgvector", "Redis", "Next.js"],
+      href: "https://trellis-llm.vercel.app/",
+      context: "Personal project · In progress",
+      linkLabel: "Live demo",
+      videoHref: "/trellis-demo.html",
+      highlights: [
+        "FastAPI proxy in front of LLM providers with tier-based routing and a console to monitor traffic.",
+        "Semantic caching via pgvector embeddings plus exact-match Redis caching to cut redundant model calls.",
+        "Best-effort guardrails inspect requests and responses; production hardening is ongoing.",
+      ],
+    },
+    {
+      title: "Kissan DocCheck",
+      blurb:
+        "An assistive document-checking tool for crop-insurance enrolment, with a fictional-data demo for operators.",
+      tags: ["Next.js", "TypeScript", "PostgreSQL", "Prisma"],
+      href: "https://doccheck-demo.onrender.com/login",
+      context: "Personal project · Fictional-data demo",
+      linkLabel: "Live demo",
+      highlights: [
+        "Helps operators review document fields and check them for inconsistencies.",
+        "Uses deterministic checks after human confirmation; it does not submit applications or guarantee claim acceptance.",
       ],
     },
 

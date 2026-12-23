@@ -88,7 +88,7 @@ function SpotlightCard({
               target="_blank"
               rel="noreferrer"
               onClick={(e) => e.stopPropagation()}
-              aria-label={`Open ${project.title} repository`}
+              aria-label={`Open ${project.title}${project.linkLabel ? ` ${project.linkLabel.toLowerCase()}` : " repository"}`}
               className="shrink-0 text-zinc-500 transition-colors hover:text-accent-strong"
             >
               <ArrowUpRight weight="bold" className="h-5 w-5" />
