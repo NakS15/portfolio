@@ -1,92 +1,156 @@
 "use client";
 
-import { motion, useReducedMotion, type Variants } from "framer-motion";
-import { ArrowRight, Sparkle } from "@phosphor-icons/react";
-import InteractiveField from "./InteractiveField";
-import MagneticButton from "./MagneticButton";
+import { Fragment, useState } from "react";
+import Odometer from "./Odometer";
+import { useToast } from "./Toaster";
 import { site } from "@/lib/site.config";
 
-function renderAccent(text: string, keyPrefix: string) {
-  const parts = text.split(/(<accent>.*?<\/accent>)/g);
-  return parts.map((part, i) => {
-    const m = part.match(/^<accent>(.*?)<\/accent>$/);
-    if (m) {
-      return (
-        <span key={`${keyPrefix}-${i}`} className="text-accent">
-          {m[1]}
-        </span>
-      );
-    }
-    return <span key={`${keyPrefix}-${i}`}>{part}</span>;
-  });
+const current = site.experience[0];
+const previous = site.experience[1];
+const resume = site.resumes[0];
+
+const facts = [
+  { term: "Now", detail: `${current.role}, ${current.company}`, sub: `Since ${current.period.split(" - ")[0]} · ${current.location}` },
+  { term: "Before", detail: `${previous.role}, ${previous.company}`, sub: "2022-2025 · HDFC Bank, AT&T, Horizon BCBS" },
+  { term: "Works in", detail: "Java, TypeScript, Python", sub: "Quarkus, Spring Boot, Node.js, FastAPI" },
+  { term: "Certified", detail: "AWS Developer Associate", sub: "Plus AWS, Google Cloud and Azure foundational certs" },
+];
+
+type Term = (typeof site.headlineTerms)[number];
+
+function InteractiveHeadline({ active, onActive }: { active: Term | null; onActive: (t: Term | null) => void }) {
+  const terms = site.headlineTerms;
+  const pattern = new RegExp(`(${terms.map((t) => t.term).join("|")})`);
+  const parts = site.headline.split(pattern);
+
+  return (
+    <p
+      className="max-w-2xl text-balance text-2xl font-medium leading-[1.2] tracking-[-0.02em] md:text-[2rem]"
+      onMouseLeave={() => onActive(null)}
+    >
+      {parts.map((part, i) => {
+        const term = terms.find((t) => t.term === part);
+        if (!term) return <Fragment key={i}>{part}</Fragment>;
+        const on = active?.term === term.term;
+        return (
+          <button
+            key={i}
+            type="button"
+            aria-pressed={on}
+            aria-describedby="headline-note"
+            onMouseEnter={() => onActive(term)}
+            onFocus={() => onActive(term)}
+            onBlur={() => onActive(null)}
+            onClick={() => onActive(on ? null : term)}
+            className={`inline cursor-help text-left underline decoration-dotted decoration-2 underline-offset-[0.18em] transition-colors ${
+              on ? "text-signal decoration-signal" : "decoration-ink-faint hover:text-signal"
+            }`}
+          >
+            {part}
+          </button>
+        );
+      })}
+    </p>
+  );
 }
 
 export default function Hero() {
-  const reduce = useReducedMotion();
-
-  const container: Variants = {
-    hidden: {},
-    show: { transition: { staggerChildren: 0.12, delayChildren: 0.08 } },
-  };
-  const item: Variants = {
-    hidden: reduce ? {} : { opacity: 0, y: 22 },
-    show: {
-      opacity: 1,
-      y: 0,
-      transition: { duration: 0.7, ease: [0.16, 1, 0.3, 1] },
-    },
-  };
+  const [active, setActive] = useState<Term | null>(null);
+  const notify = useToast();
 
   return (
-    <section id="top" className="relative min-h-[100dvh] overflow-hidden">
-      <InteractiveField />
-      <div className="pointer-events-none absolute inset-0 bg-gradient-to-b from-zinc-950/40 via-zinc-950/10 to-zinc-950" />
-
-      <div className="relative mx-auto flex min-h-[100dvh] max-w-container flex-col justify-center px-6 pb-16 pt-24">
-        <motion.div
-          variants={container}
-          initial="hidden"
-          animate="show"
-          className="max-w-3xl"
-        >
-          <motion.div
-            variants={item}
-            className="glass mb-6 inline-flex items-center gap-2 rounded-full border border-white/10 px-3 py-1.5 text-xs text-zinc-300"
-          >
-            <span className="h-1.5 w-1.5 rounded-full bg-accent" />
+    <section aria-labelledby="hero-title" className="mx-auto max-w-container px-5 pb-14 pt-8 md:px-8 md:pb-20 md:pt-12">
+      <div className="flex flex-wrap items-center justify-between gap-x-6 gap-y-2 font-mono text-xs uppercase tracking-[0.12em] text-ink-muted">
+        <span>{site.location} · UTC+5:30</span>
+        <span className="inline-flex items-baseline gap-2 text-ink">
+          <span aria-hidden="true" className="h-2 w-2 shrink-0 -translate-y-px rounded-full bg-signal" />
+          <span>
             {site.availability}
-          </motion.div>
-
-          <h1 className="text-balance text-4xl font-semibold leading-[1.05] tracking-tight sm:text-5xl md:text-6xl lg:text-7xl">
-            {site.headline.map((line, i) => (
-              <motion.span key={i} variants={item} className="block">
-                {renderAccent(line, `l${i}`)}
-              </motion.span>
-            ))}
-          </h1>
-
-          <motion.p
-            variants={item}
-            className="mt-6 max-w-xl text-pretty text-base leading-relaxed text-zinc-400 md:text-lg"
-          >
-            {site.subhead}
-          </motion.p>
-
-          <motion.div
-            variants={item}
-            className="mt-9 flex flex-wrap items-center gap-3"
-          >
-            <MagneticButton href="#work" variant="primary">
-              See my work
-              <ArrowRight weight="bold" className="h-4 w-4" />
-            </MagneticButton>
-            <MagneticButton href="#ask" variant="ghost">
-              <Sparkle weight="fill" className="h-4 w-4 text-accent" />
-              Ask my AI
-            </MagneticButton>
-          </motion.div>
-        </motion.div>
+            <span className="hidden sm:inline"> · </span>
+            <span className="block sm:inline">Notice ends {site.lastWorkingDay}</span>
+          </span>
+        </span>
       </div>
+
+      <h1
+        id="hero-title"
+        className="mt-8 text-[clamp(3rem,7.5vw,6.5rem)] font-semibold leading-[0.9] tracking-tightest md:mt-12"
+      >
+        {site.name}
+      </h1>
+
+      <div className="mt-8 grid gap-10 md:mt-12 md:grid-cols-12 md:gap-x-8">
+        <div className="md:col-span-7">
+          <InteractiveHeadline active={active} onActive={setActive} />
+          <p
+            id="headline-note"
+            aria-live="polite"
+            className="mt-3 min-h-[1.25rem] font-mono text-xs text-ink-muted"
+          >
+            {active ? (
+              <>
+                <span className="text-signal">{active.where}</span> · {active.system}: {active.detail}
+              </>
+            ) : (
+              <>Hover or tap an underlined phrase to see the system behind it.</>
+            )}
+          </p>
+          <p className="mt-5 max-w-xl text-pretty text-base leading-relaxed text-ink-muted md:text-lg">
+            {site.subhead}
+          </p>
+          <div className="mt-7 flex flex-wrap items-center gap-x-6 gap-y-3 text-sm">
+            <a
+              href={resume.href}
+              download
+              onClick={() => notify("Résumé downloading", resume.href.slice(1))}
+              className="inline-flex items-center gap-2 bg-ink px-4 py-2.5 font-medium text-paper transition-colors hover:bg-signal"
+            >
+              Download résumé <span aria-hidden="true">↓</span>
+              <span className="sr-only"> (PDF)</span>
+            </a>
+            <a href={`mailto:${site.email}`} className="link-rule font-medium">
+              {site.email}
+            </a>
+          </div>
+        </div>
+
+        <dl className="border-t border-rule-strong md:col-span-5">
+          {facts.map((f) => (
+            <div key={f.term} className="grid grid-cols-[5.5rem_1fr] gap-4 border-b border-rule py-3 sm:grid-cols-[6.5rem_1fr]">
+              <dt className="pt-0.5 font-mono text-xs uppercase tracking-[0.12em] text-ink-muted">{f.term}</dt>
+              <dd>
+                <div className="text-sm font-medium">{f.detail}</div>
+                <div className="mt-0.5 text-xs text-ink-muted">{f.sub}</div>
+              </dd>
+            </div>
+          ))}
+        </dl>
+      </div>
+
+      <ul aria-label="Numbers from production work" className="mt-12 grid grid-cols-2 border-t border-rule-strong md:mt-14 lg:grid-cols-4">
+        {site.proof.map((p, i) => {
+          const lit = active?.proof.includes(i);
+          const dim = active && !lit;
+          return (
+          <li
+            key={p.label}
+            className={`relative border-b border-rule py-5 pr-4 transition-opacity duration-300 md:pr-6 lg:border-b-0 ${
+              i % 2 === 1 ? "border-l pl-4 md:pl-6" : ""
+            } ${i === 2 ? "lg:border-l lg:pl-6" : ""} ${dim ? "opacity-35" : ""}`}
+          >
+            <span
+              aria-hidden="true"
+              className={`absolute inset-x-0 -top-px h-0.5 origin-left bg-signal transition-transform duration-300 ${lit ? "scale-x-100" : "scale-x-0"}`}
+            />
+            <div className="tabular text-[2rem] font-semibold leading-none tracking-[-0.04em] md:text-5xl">
+              <Odometer value={p.value} />
+            </div>
+            <p className="mt-3 max-w-[16rem] text-[13px] leading-snug text-ink-soft md:text-sm">{p.label}</p>
+            <p className="mt-3 font-mono text-[11px] uppercase tracking-[0.12em] text-ink-muted">{p.source}</p>
+          </li>
+          );
+        })}
+      </ul>
     </section>
   );
 }

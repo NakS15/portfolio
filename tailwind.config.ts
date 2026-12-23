@@ -5,48 +5,36 @@ const config: Config = {
   theme: {
     extend: {
       colors: {
-        // Single locked accent for the whole page: teal-emerald.
-        accent: {
-          DEFAULT: "#2dd4bf",
-          strong: "#5eead4",
-          dim: "#0f766e",
+        // Channels live in globals.css so the same tokens serve light and dark themes.
+        paper: {
+          DEFAULT: "rgb(var(--paper) / <alpha-value>)",
+          deep: "rgb(var(--paper-deep) / <alpha-value>)",
+          raised: "rgb(var(--paper-raised) / <alpha-value>)",
+        },
+        ink: {
+          DEFAULT: "rgb(var(--ink) / <alpha-value>)",
+          soft: "rgb(var(--ink-soft) / <alpha-value>)",
+          muted: "rgb(var(--ink-muted) / <alpha-value>)",
+          faint: "rgb(var(--ink-faint) / <alpha-value>)",
+        },
+        rule: {
+          DEFAULT: "rgb(var(--rule) / <alpha-value>)",
+          strong: "rgb(var(--rule-strong) / <alpha-value>)",
+        },
+        signal: {
+          DEFAULT: "rgb(var(--signal) / <alpha-value>)",
+          soft: "rgb(var(--signal-soft) / <alpha-value>)",
         },
       },
       fontFamily: {
-        sans: ["var(--font-display)", "system-ui", "sans-serif"],
+        sans: ["var(--font-sans)", "system-ui", "sans-serif"],
         mono: ["var(--font-mono)", "ui-monospace", "SFMono-Regular", "monospace"],
       },
       maxWidth: {
-        container: "1200px",
+        container: "1240px",
       },
-      keyframes: {
-        marquee: {
-          from: { transform: "translateX(0)" },
-          to: { transform: "translateX(-50%)" },
-        },
-        floaty: {
-          "0%, 100%": { transform: "translateY(0px)" },
-          "50%": { transform: "translateY(-8px)" },
-        },
-        shimmer: {
-          "100%": { transform: "translateX(100%)" },
-        },
-        beam: {
-          "0%": { transform: "translateX(-120%)" },
-          "100%": { transform: "translateX(320%)" },
-        },
-        meteor: {
-          "0%": { transform: "rotate(215deg) translateX(0)", opacity: "1" },
-          "70%": { opacity: "1" },
-          "100%": { transform: "rotate(215deg) translateX(-500px)", opacity: "0" },
-        },
-      },
-      animation: {
-        marquee: "marquee 32s linear infinite",
-        floaty: "floaty 7s ease-in-out infinite",
-        shimmer: "shimmer 1.6s infinite",
-        beam: "beam 2.4s ease-in-out infinite",
-        meteor: "meteor 3s linear infinite",
+      letterSpacing: {
+        tightest: "-0.045em",
       },
     },
   },

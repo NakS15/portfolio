@@ -4,7 +4,7 @@
  * ------------------------------------------------------------------
  *  Everything personal lives here. To customise the whole site you
  *  should only ever need to edit THIS file (plus dropping your resume
- *  PDFs and headshot into /public).
+ *  résumé PDF and headshot into /public).
  *
  *  Fields marked  // TODO  are the ones I could not fill for you.
  * ------------------------------------------------------------------
@@ -22,12 +22,8 @@ export type Experience = {
   role: string;
   period: string;
   location: string;
-  /** Simple Icons slug for the logo, or "" to fall back to initials. */
-  logoSlug: string;
-  /** Optional visible fallback text if the logo image is unavailable. */
-  logoText?: string;
-  summary: string;
-  points: string[];
+  /** What was built at this employer, grouped by product or client. */
+  projects: { name: string; note?: string; points: string[] }[];
   stack: string[];
 };
 
@@ -35,22 +31,19 @@ export type Project = {
   title: string;
   blurb: string;
   tags: string[];
-  featured?: boolean;
+  /** Optional real screenshot shown when the project row is expanded. */
+  image?: { src: string; alt: string; width: number; height: number; caption?: string };
   /** Optional external link (repo / case study). "" hides the link. */
   href?: string;
-  /**
-   * Optional status pill shown instead of a link arrow when there's no
-   * href. Use this so an empty href reads as an intentional choice
-   * (NDA'd client work, or in-progress) rather than a broken/dead card.
-   */
-  status?: "private" | "in-progress";
-  /** Optional one-line origin shown in the project detail modal. */
+  /** Shows an "In progress" tag next to the title. */
+  status?: "in-progress";
+  /** Optional short note shown beside the tags (e.g. "Fictional-data demo"). */
   context?: string;
-  /** Optional extra depth (from resume bullets) shown only in the modal. */
+  /** Detail shown when the project row is expanded. */
   highlights?: string[];
-  /** Optional override for the modal's link text/aria-label when href isn't a repo (e.g. "Live demo"). */
+  /** Optional override for the primary link text when href isn't a repo (e.g. "Live demo"). */
   linkLabel?: string;
-  /** Optional recorded walkthrough for the project detail modal. */
+  /** Optional recorded walkthrough, linked from the expanded row. */
   videoHref?: string;
   /** Optional live demo alongside the project's primary link. */
   demoHref?: string;
@@ -65,7 +58,7 @@ export type Cert = {
 // Career start: IBM, June 2022. Computed on each build/request instead of a
 // hardcoded string so "years of experience" never silently goes stale.
 const CAREER_START = new Date(2022, 5, 1);
-function yearsOfExperience(): string {
+export function yearsOfExperience(): string {
   const months =
     (Date.now() - CAREER_START.getTime()) / (1000 * 60 * 60 * 24 * 30.4369);
   return (months / 12).toFixed(1);
@@ -74,14 +67,42 @@ function yearsOfExperience(): string {
 export const site = {
   name: "Nakul Bukkawar",
   initials: "NB",
-  role: "Full-Stack & GenAI Engineer",
+  role: "Backend & full-stack engineer",
   location: "Nagpur, India",
-  availability: "Available for remote and hybrid roles",
+  availability: "Open to remote & hybrid roles",
+  // Last working day at the current employer, so recruiters can see the
+  // earliest realistic start date.
+  lastWorkingDay: "Feb 20, 2027",
 
-  // Hero copy. Words wrapped in <accent> render in the accent colour.
-  headline: ["I build reliable backend systems", "and the <accent>GenAI</accent> layer on top."],
+  headline: "I build backend services for payments, import forecasting and compliance data.",
+  // Phrases in the headline that reveal the system behind them. `proof` indexes into `proof` below.
+  headlineTerms: [
+    {
+      term: "payments",
+      system: "HDFC Bank FASTAG backend",
+      detail: "Java and Quarkus microservices, 2M+ transactions a day",
+      where: "IBM",
+      proof: [0, 1],
+    },
+    {
+      term: "import forecasting",
+      system: "Importer Prognose Tool",
+      detail: "Quarkus microservices and Angular, 35% faster after caching work",
+      where: "BMW",
+      proof: [2],
+    },
+    {
+      term: "compliance data",
+      system: "MATCHA Compliance Data Platform",
+      detail: "GraphQL bulk editing across 16,000+ records",
+      where: "BMW",
+      proof: [] as number[],
+    },
+  ],
   subhead:
-    `Full-stack engineer with ${yearsOfExperience()} years building production-grade systems for BMW, HDFC, and IBM. I work across backend engineering, AI integration, and platform operations.`,
+    "Full Stack Developer at BMW TechWorks India since June 2025. Before that, IBM from 2022 to 2025 on client systems for HDFC Bank, AT&T and Horizon BCBS. Outside work I build LLM tooling, including TrellisLLM, a model gateway with semantic caching.",
+  description:
+    "Backend and full-stack engineer at BMW TechWorks India, previously IBM (HDFC Bank, AT&T, Horizon BCBS). Java, TypeScript, Python.",
 
   email: "nakulbukkawar07@gmail.com",
   // Phone number intentionally omitted from source. Public repos + committed
@@ -93,10 +114,9 @@ export const site = {
   // Left blank, the site shows a clean "NB" monogram instead.
   photoUrl: "",
 
-  // Put the two PDFs in /public and keep these paths in sync.
+  // One public résumé. Keep the PDF in /public in sync with this path.
   resumes: [
-    { label: "GenAI resume", href: "/Nakul-Bukkawar-GenAI.pdf" },
-    { label: "Full-stack resume", href: "/Nakul-Bukkawar-FullStack.pdf" },
+    { label: "Résumé", href: "/Nakul-Bukkawar-Resume.pdf" },
   ],
 
   socials: [
@@ -116,7 +136,7 @@ export const site = {
       key: "credly",
       label: "Credly",
       href: "https://www.credly.com/users/nakul-bukkawar",
-      handle: "AWS + GCP badges",
+      handle: "AWS, GCP & Azure badges",
     },
     {
       key: "email",
@@ -126,21 +146,29 @@ export const site = {
     },
   ] as Social[],
 
-  // Short, real, non-inflated numbers for the About strip.
-  stats: [
-    { value: `${yearsOfExperience()}+`, label: "years shipping production software" },
-    { value: "2M+", label: "daily transactions served (FASTAG)" },
-    { value: "AWS + GCP", label: "cloud certified" },
-    { value: "RAG · MCP · Agents", label: "GenAI, in production" },
+  // Numbers shown in the hero. Each one comes from a resume bullet below.
+  proof: [
+    { value: "2M+", label: "FASTAG transactions a day through HDFC Bank's backend", source: "IBM · HDFC Bank" },
+    { value: "50%", label: "lower response times after a PostgreSQL schema redesign", source: "IBM · HDFC Bank" },
+    { value: "35%", label: "performance gain on the Importer Prognose Tool from caching and domain-driven design", source: "BMW" },
+    { value: "85%", label: "test coverage on AT&T's Common Test Platform, up from 45%", source: "IBM · AT&T" },
   ],
+
+  education: {
+    degree: "B.E. Electronics & Communication, minor in Computer Science",
+    school: "RCOEM, Nagpur",
+    year: "2022",
+    note: "CGPA 8.35",
+  },
 
   stack: [
     { group: "Languages", items: ["Java", "Python", "TypeScript", "JavaScript", "Bash"] },
-    { group: "Backend", items: ["Quarkus", "Spring Boot", "Node.js", "FastAPI"] },
-    { group: "Frontend", items: ["Angular", "RxJS / NgRx", "React", "Flutter", "FlutterFlow", "Thymeleaf", "JavaFX"] },
-    { group: "Data & Messaging", items: ["PostgreSQL", "pgvector", "MongoDB", "MySQL", "Kafka", "RabbitMQ"] },
-    { group: "Cloud & DevOps", items: ["AWS", "GCP", "Azure", "Docker", "Kubernetes", "GitHub Actions", "GitLab CI", "Jenkins"] },
-    { group: "GenAI & ML", items: ["RAG", "Anthropic API", "MCP", "LangGraph", "Prompt engineering", "Pandas / NumPy"] },
+    { group: "Backend", items: ["Quarkus", "Spring Boot", "Node.js", "FastAPI", "Flask", "Django", "GraphQL", "Mutiny"] },
+    { group: "Frontend", items: ["Angular", "RxJS / NgRx", "React", "Next.js"] },
+    { group: "Data & Messaging", items: ["PostgreSQL", "pgvector", "Oracle", "MySQL", "MongoDB", "Redis", "BigQuery", "Flyway", "Kafka", "RabbitMQ"] },
+    { group: "Cloud & DevOps", items: ["GCP", "AWS", "Azure", "Docker", "Kubernetes", "GitHub Actions", "GitLab CI", "Jenkins"] },
+    { group: "Testing & Security", items: ["JUnit", "REST Assured", "Playwright", "Jasmine / Karma", "RBAC", "AES-256-GCM", "Audit logging"] },
+    { group: "GenAI & ML", items: ["Anthropic API", "RAG", "MCP", "LLM routing & caching", "LangGraph", "Ollama", "Pandas / NumPy"] },
   ],
 
   experience: [
@@ -149,147 +177,160 @@ export const site = {
       role: "Full Stack Developer",
       period: "Jun 2025 - Present",
       location: "Pune",
-      logoSlug: "bmw",
-      logoText: "BMW",
-      summary: "Sustainability platform engineering on the CO2MOS / Product Carbon Footprint stack.",
-      points: [
-        "Built and operated microservices on the CO2MOS / PCF platform for carbon accounting and sustainability reporting.",
-        "Shipped full-stack features across Quarkus and Spring Boot services with an Angular front end.",
-        "Worked on Kubernetes deployment pipelines, GitHub workflows, and event-driven services with Kafka.",
+      projects: [
+        {
+          name: "MATCHA Compliance Data Platform",
+          note: "Aug 2026 - present",
+          points: [
+            "Developing GraphQL APIs (Node.js, TypeScript, Drizzle ORM, PostgreSQL) for admin-only bulk editing across 16,000+ compliance records, with Zod validation and role-based access control.",
+            "Writing data-translation and reconciliation logic that maps legacy data into the new compliance model, so automated imports no longer create duplicate records.",
+            "Building a configuration-driven filtering and global search framework (React, TypeScript) with saved filter groups across enterprise data grids.",
+          ],
+        },
+        {
+          name: "CO2MOS Importer Platform",
+          note: "Jun 2025 - Jul 2026 · Angular, Quarkus/Java",
+          points: [
+            "Designed a rule-based matching algorithm in Java that scores component pairs by weighted similarity, replacing manual SME lookup for most records.",
+            "Removed N+1 query patterns with bulk-fetch REST endpoints to cut per-vehicle load times; owns Flyway migrations, Docker Compose environments and GitHub Actions CI/CD.",
+            "Prototyped an LLM-first mapping pipeline on the Anthropic API (Claude) with a deterministic rule-based fallback and a two-stage human review step.",
+          ],
+        },
+        {
+          name: "Importer Prognose Tool",
+          note: "Aug 2025 - May 2026",
+          points: [
+            "Built Quarkus microservices and REST APIs on PostgreSQL with reactive data flows (Mutiny, RxJS); improved performance by 35% through caching and domain-driven design.",
+            "Kept code coverage above 85% with JUnit, Jasmine and Karma; GitLab CI/CD and Docker for delivery.",
+          ],
+        },
       ],
-      stack: ["Java", "Quarkus", "Spring Boot", "Angular", "Kafka", "Kubernetes"],
+      stack: ["Java", "Quarkus", "Angular", "React", "TypeScript", "Node.js", "GraphQL", "PostgreSQL", "Flyway"],
     },
     {
       company: "IBM",
-      role: "Software Engineer",
+      role: "Full Stack Developer",
       period: "Jun 2022 - May 2025",
       location: "Pune",
-      logoSlug: "ibm",
-      logoText: "IBM",
-      summary: "Enterprise delivery for banking, telecom, and healthcare clients.",
-      points: [
-        "Built the HDFC Bank FASTAG backend handling 2M+ daily transactions for a high-scale payments workflow.",
-        "Delivered backend and integration work for AT&T and Horizon BCBS across enterprise service modernization.",
-        "Built feature pipelines in Pandas / NumPy for a production demand-forecasting model used by retail planning teams.",
+      projects: [
+        {
+          name: "Bestseller India",
+          note: "Fabric.ai data platform · 2025",
+          points: [
+            "Built the Pandas/NumPy feature pipeline for a demand-forecasting model and served it through Python Cloud Functions (model training was owned by data science).",
+            "Set up a GCP API Gateway in front of 15+ microservices, and a Cloud Filestore + GCS storage design that cut infrastructure costs by 40%.",
+          ],
+        },
+        {
+          name: "HDFC Bank",
+          note: "FASTAG migration · 2024",
+          points: [
+            "Led the migration of a legacy C# monolith to Java/Quarkus microservices serving 2M+ transactions a day, with zero downtime and full backward compatibility.",
+            "50% faster responses and 3x throughput, validated by load testing; PostgreSQL schema redesign with rollback procedures and no data loss.",
+            "RabbitMQ async messaging and circuit breakers; uptime reached 99.95% and incident response time fell 70%.",
+          ],
+        },
+        {
+          name: "AT&T",
+          note: "Common Test Platform · 2023",
+          points: [
+            "Replaced manual testing with an automated framework (REST Assured, JUnit, Drools), raising coverage from 45% to 85% and cutting test cycles by 65%.",
+            "Automated provisioning with Bash and Jenkins, saving 200+ hours of manual work a month.",
+          ],
+        },
+        {
+          name: "Horizon BCBS",
+          note: "Healthcare APIs · 2022-2023",
+          points: [
+            "Cut daily production errors from 150+ to under 2 and response times by 60% with caching, query tuning and connection pooling.",
+            "Built Spring Boot, Kafka and MongoDB services for 10x traffic growth; Splunk dashboards reduced MTTR by 70%.",
+          ],
+        },
       ],
-      stack: ["Java", "Spring Boot", "Node.js", "PostgreSQL", "Kafka", "Python"],
+      stack: ["Java", "Quarkus", "Spring Boot", "Python", "PostgreSQL", "RabbitMQ", "Kafka", "MongoDB", "GCP"],
     },
   ] as Experience[],
 
+  // Independent work only. Employer and client work lives under `experience`.
   projects: [
     {
-      title: "FASTAG transactions platform",
+      title: "TrellisLLM",
       blurb:
-        "High-throughput payment backend work for HDFC Bank, supporting millions of daily FASTAG transactions with robust service and integration patterns.",
-      tags: ["Java", "Spring Boot", "MySQL", "Kafka"],
-      featured: true,
-      href: "",
-      status: "private",
-      context: "Built at IBM, 2022-2025",
+        "A multi-provider LLM gateway: routes each request across Groq, Gemini and OpenRouter by tier, runs prompt-injection guardrails, and caches responses by exact match (Redis) and by meaning (pgvector).",
+      tags: ["Python", "FastAPI", "pgvector", "Redis", "Next.js"],
+      href: "https://github.com/NakS15/TrellisLLM",
+      demoHref: "https://trellis-llm.vercel.app/",
+      status: "in-progress",
+      videoHref: "/trellis-demo.html",
+      image: {
+        src: "/trellis-demo-poster.png",
+        alt: "TrellisLLM playground showing an exact cache hit, routed model, latency, cost saved and guardrail status",
+        width: 834,
+        height: 606,
+        caption: "The playground after an exact cache hit: the route taken, latency, cost saved and guardrail result.",
+      },
       highlights: [
-        "Migrated a legacy C# monolith to Java/Quarkus microservices serving 2M+ daily transactions with zero downtime.",
-        "Cut response times by 50% and tripled throughput through a PostgreSQL schema redesign and load testing.",
-        "Added RabbitMQ async messaging and circuit breakers, reaching 99.95% uptime.",
-      ],
-    },
-    {
-      title: "Telecom and healthcare modernization",
-      blurb:
-        "Enterprise integrations and backend delivery for AT&T and Horizon BCBS, focused on reliability, API flows, and operational resilience.",
-      tags: ["Java", "Node.js", "PostgreSQL", "Integration"],
-      href: "",
-      status: "private",
-      context: "Built at IBM, 2022-2025",
-      highlights: [
-        "Automated manual QA for AT&T's Common Test Platform, raising test coverage from 45% to 85%.",
-        "Hardened Horizon BCBS's healthcare APIs with caching, load balancing, and Splunk-based real-time monitoring.",
-        "Built scalable Spring Boot, Kafka, and MongoDB services to absorb traffic growth without new infrastructure.",
-      ],
-    },
-    {
-      title: "BMW carbon footprint platform",
-      blurb:
-        "Microservices for sustainability and carbon accounting workflows, including backend APIs, deployment automation, and event-driven processing.",
-      tags: ["Quarkus", "Angular", "Kubernetes", "Kafka"],
-      href: "",
-      status: "private",
-      context: "Built at BMW TechWorks India, 2025-present",
-      highlights: [
-        "Designed a weighted-similarity matching algorithm that replaced manual SME lookups for component-to-sustainability mapping.",
-        "Eliminated N+1 query patterns with bulk-fetch endpoints, cutting per-vehicle load times.",
-        "Prototyped an Anthropic-API matching pipeline with a deterministic fallback, plus a two-stage human-in-the-loop review workflow.",
+        "Multi-tenant FastAPI gateway with tier routing across Groq, Gemini and OpenRouter; upstream API keys stay server-side.",
+        "Two-tier caching: exact match in Redis, semantic match with pgvector embeddings.",
+        "Pre-flight prompt-injection guardrails, plus live latency, cache-hit and usage metrics in the console.",
       ],
     },
     {
       title: "RAG knowledge engine",
       blurb:
-        "Retrieval-augmented generation over PostgreSQL + pgvector, grounded on the Anthropic API. Chunking, hybrid retrieval, and citation-backed answers.",
+        "Question answering over a document set, with citation-backed answers. Hybrid retrieval on PostgreSQL + pgvector; answers generated with the Anthropic API.",
       tags: ["Python", "FastAPI", "pgvector", "Anthropic API"],
       href: "https://github.com/NakS15/RAG-Knowledge-Engine",
-      context: "Personal project",
       highlights: [
-        "Implemented chunking, embedding, and similarity search on PostgreSQL + pgvector.",
-        "Grounded responses in retrieved context end to end via the Anthropic API.",
+        "Chunking, embedding and hybrid retrieval on PostgreSQL + pgvector.",
+        "Responses are grounded in the retrieved context, end to end through the Anthropic API.",
       ],
     },
     {
       title: "MCP tool server",
       blurb:
-        "A working Model Context Protocol server that exposes typed tools to LLM clients, so models can act against real systems safely.",
+        "A Model Context Protocol server that exposes a custom tool to an LLM client.",
       tags: ["TypeScript", "MCP", "Node.js"],
       href: "https://github.com/NakS15/MCP-tool-server",
-      context: "Personal project",
       highlights: [
-        "Built a functional MCP server exposing a custom tool to an LLM client, following the MCP spec, running end to end locally.",
-      ],
-    },
-
-    {
-      title: "TrellisLLM",
-      blurb:
-        "An LLM gateway console and proxy with tier-based model routing, guardrails, and semantic + exact response caching backed by pgvector and Redis.",
-      tags: ["Python", "FastAPI", "pgvector", "Redis", "Next.js"],
-      href: "https://trellis-llm.vercel.app/",
-      context: "Personal project · In progress",
-      linkLabel: "Live demo",
-      videoHref: "/trellis-demo.html",
-      highlights: [
-        "FastAPI proxy in front of LLM providers with tier-based routing and a console to monitor traffic.",
-        "Semantic caching via pgvector embeddings plus exact-match Redis caching to cut redundant model calls.",
-        "Best-effort guardrails inspect requests and responses; production hardening is ongoing.",
+        "Follows the MCP spec and runs end to end locally.",
       ],
     },
     {
       title: "Kissan DocCheck",
       blurb:
-        "An assistive document-checking tool for crop-insurance enrolment, with a fictional-data demo for operators.",
-      tags: ["Next.js", "TypeScript", "PostgreSQL", "Prisma"],
-      href: "https://doccheck-demo.onrender.com/login",
-      context: "Personal project · Fictional-data demo",
-      linkLabel: "Live demo",
+        "A PWA that reads crop-insurance documents with a local vision LLM, then runs deterministic consistency checks once a person has verified the fields.",
+      tags: ["Next.js", "TypeScript", "Prisma", "PostgreSQL", "Ollama"],
+      href: "https://github.com/NakS15/Kissan-DocCheck",
+      demoHref: "https://doccheck-demo.onrender.com/login",
+      context: "Demo uses fictional data",
       highlights: [
-        "Helps operators review document fields and check them for inconsistencies.",
-        "Uses deterministic checks after human confirmation; it does not submit applications or guarantee claim acceptance.",
+        "Field extraction runs on a local vision model (Ollama); seven versioned checks only run after human verification.",
+        "AES-256-GCM encryption at rest, Aadhaar masking with a server-side guard, role-based access, audit logs and automatic purge.",
+        "Covered by unit tests and Playwright end-to-end tests.",
       ],
     },
-
     {
       title: "Saree marketplace MVP",
       blurb:
-        "A full-stack multi-vendor marketplace: sellers run their own storefronts, buyers browse and checkout with real payments, not just a CRUD demo.",
+        "A multi-vendor marketplace: sellers run their own storefronts, buyers browse and pay through Razorpay.",
       tags: ["React", "Node.js", "MongoDB", "Razorpay"],
       href: "https://github.com/NakS15/saree",
       demoHref: "https://sareebazaar-frontend.onrender.com/",
-      context: "Personal project",
       highlights: [
-        "Multi-vendor architecture with separate customer, vendor, and admin roles and dashboards.",
-        "Real checkout via Razorpay with webhook-based payment confirmation.",
-        "JWT + Google OAuth auth, Cloudinary image uploads, and email/SMS order notifications.",
+        "Separate customer, vendor and admin roles, each with its own dashboard.",
+        "Razorpay checkout, with payments confirmed by webhook.",
+        "JWT and Google OAuth sign-in, Cloudinary image uploads, email and SMS order notifications.",
       ],
     },
   ] as Project[],
 
   certs: [
+    {
+      title: "AWS Certified Developer - Associate",
+      issuer: "Amazon Web Services",
+      href: "https://www.credly.com/users/nakul-bukkawar",
+    },
     {
       title: "AWS Certified Cloud Practitioner",
       issuer: "Amazon Web Services",
@@ -298,6 +339,11 @@ export const site = {
     {
       title: "Google Cloud Digital Leader",
       issuer: "Google Cloud",
+      href: "https://www.credly.com/users/nakul-bukkawar",
+    },
+    {
+      title: "Microsoft Certified: Azure Fundamentals",
+      issuer: "Microsoft",
       href: "https://www.credly.com/users/nakul-bukkawar",
     },
   ] as Cert[],

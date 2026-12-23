@@ -1,11 +1,10 @@
 import Nav from "@/components/Nav";
 import Hero from "@/components/Hero";
-import About from "@/components/About";
-import Stack from "@/components/Stack";
+import Work from "@/components/Work";
 import Experience from "@/components/Experience";
-import Projects from "@/components/Projects";
+import Stack from "@/components/Stack";
 import AskAI from "@/components/AskAI";
-import Certs from "@/components/Certs";
+import Credentials from "@/components/Credentials";
 import Connect from "@/components/Connect";
 import Footer from "@/components/Footer";
 
@@ -13,14 +12,13 @@ export default function Page() {
   return (
     <>
       <Nav />
-      <main id="top">
+      <main id="main">
         <Hero />
-        <About />
-        <Stack />
         <Experience />
-        <Projects />
+        <Work />
+        <Stack />
         <AskAI />
-        <Certs />
+        <Credentials />
         <Connect />
       </main>
       <Footer />

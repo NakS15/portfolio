@@ -1,22 +1,28 @@
 "use client";
 
 import { useRef, useState } from "react";
-import { PaperPlaneRight, Sparkle } from "@phosphor-icons/react";
+import { ArrowRight } from "@phosphor-icons/react";
 import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
-import Reveal from "./Reveal";
+import Section from "./Section";
 import { suggestedQuestions } from "@/lib/bio";
 
-type Msg = { role: "user" | "assistant"; content: string };
+type Source = "ai" | "fallback" | "blocked";
+type Msg = { id: number; role: "user" | "assistant"; content: string; source?: Source };
 
-const INTRO =
-  "Hi, I'm Nakul's AI. Ask me about his backend systems, GenAI work, BMW and IBM experience, or whether he's a fit for remote or hybrid engineering roles.";
+const sourceLabel: Record<Source, string> = {
+  ai: "model answer",
+  fallback: "prewritten answer",
+  blocked: "out of scope",
+};
 
 export default function AskAI() {
   const [messages, setMessages] = useState<Msg[]>([]);
   const [input, setInput] = useState("");
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
+  const [clearing, setClearing] = useState(false);
   const scrollRef = useRef<HTMLDivElement>(null);
+  const nextId = useRef(0);
   const reduce = useReducedMotion();
 
   function scrollToEnd() {
@@ -31,7 +37,7 @@ export default function AskAI() {
     if (!q || loading) return;
     setError("");
     setInput("");
-    setMessages((m) => [...m, { role: "user", content: q }]);
+    setMessages((m) => [...m, { id: ++nextId.current, role: "user", content: q }]);
     setLoading(true);
     scrollToEnd();
 
@@ -43,7 +49,7 @@ export default function AskAI() {
       });
       const data = await res.json();
       if (!res.ok) throw new Error(data?.error || "Something went wrong.");
-      setMessages((m) => [...m, { role: "assistant", content: data.answer }]);
+      setMessages((m) => [...m, { id: ++nextId.current, role: "assistant", content: data.answer, source: data.source }]);
     } catch (e) {
       setError(e instanceof Error ? e.message : "Something went wrong. Try again.");
     } finally {
@@ -52,168 +58,130 @@ export default function AskAI() {
     }
   }
 
-  function onSubmit(e: React.FormEvent) {
-    e.preventDefault();
-    ask(input);
+  function clear() {
+    if (messages.length === 0) return;
+    setError("");
+    setClearing(true);
+    setMessages([]);
   }
 
-  const showIntro = messages.length === 0 && !loading;
+  const hasTranscript = messages.length > 0 || loading || Boolean(error) || clearing;
 
   return (
-    <section
-      id="ask"
-      className="relative mx-auto max-w-container px-6 py-24 md:py-32"
-    >
-      <div className="grid gap-10 md:grid-cols-12 md:gap-16">
-        <div className="md:col-span-4">
-          <Reveal>
-            <div className="inline-flex items-center gap-2 rounded-full border border-accent/30 bg-accent/10 px-3 py-1 font-mono text-xs text-accent-strong">
-              <Sparkle weight="fill" className="h-3.5 w-3.5" />
-              Live demo
-            </div>
-          </Reveal>
-          <Reveal delay={0.05}>
-            <h2 className="mt-5 text-3xl font-semibold tracking-tight md:text-4xl">
-              Ask my AI.
-            </h2>
-          </Reveal>
-          <Reveal delay={0.1}>
-            <p className="mt-5 max-w-sm text-pretty leading-relaxed text-zinc-400">
-              This is a small retrieval-grounded assistant I wired up with the
-              Anthropic API. It only knows my background, and it won&apos;t make
-              things up. Kick the tires.
-            </p>
-          </Reveal>
-        </div>
+    <Section id="ask" number="04" label="Ask" title="Ask about my work.">
+      <div className="grid gap-8 md:grid-cols-12 md:gap-x-8">
+        <p className="text-pretty text-sm leading-relaxed text-ink-muted md:col-span-3">
+          Answers come from a written brief of my experience. Each reply is marked as a model answer
+          or a prewritten one, and questions outside the brief are declined.
+        </p>
 
-        <div className="md:col-span-8">
-          <Reveal delay={0.1}>
-            <div className="glass flex h-[30rem] flex-col rounded-2xl border border-white/10">
-              <div
-                ref={scrollRef}
-                aria-live="polite"
-                className="flex-1 space-y-4 overflow-y-auto p-5 md:p-6"
-              >
-                {showIntro ? (
-                  <Bubble role="assistant" reduce={reduce}>
-                    {INTRO}
-                  </Bubble>
-                ) : null}
+        <div className="border border-rule-strong bg-paper-raised md:col-span-9">
+          <div
+            ref={scrollRef}
+            aria-live="polite"
+            className={`max-h-[26rem] overflow-y-auto ${hasTranscript ? "px-4 py-5 md:px-6" : ""}`}
+          >
+            {messages.length > 0 ? (
+              <div className="mb-3 flex justify-end">
+                <button
+                  type="button"
+                  onClick={clear}
+                  disabled={loading}
+                  className="link-rule font-mono text-[11px] uppercase tracking-[0.12em] text-ink-muted hover:text-ink disabled:opacity-40"
+                >
+                  Clear transcript
+                </button>
+              </div>
+            ) : null}
 
-                <AnimatePresence initial={false}>
-                  {messages.map((m, i) => (
-                    <Bubble key={i} role={m.role} reduce={reduce}>
+            <AnimatePresence initial={false} onExitComplete={() => setClearing(false)}>
+              {messages.map((m, i) => (
+                <motion.div
+                  key={m.id}
+                  initial={reduce ? false : { opacity: 0, y: 8 }}
+                  animate={{ opacity: 1, y: 0, height: "auto" }}
+                  exit={
+                    reduce
+                      ? { opacity: 0 }
+                      : {
+                          opacity: 0,
+                          height: 0,
+                          x: -16,
+                          transition: { duration: 0.32, delay: (messages.length - 1 - i) * 0.05, ease: [0.4, 0, 0.2, 1] },
+                        }
+                  }
+                  transition={{ duration: 0.3, ease: [0.2, 0.8, 0.2, 1] }}
+                  className="overflow-hidden"
+                >
+                  <div className="grid gap-1.5 pb-5 md:grid-cols-[7.5rem_1fr] md:gap-4">
+                    <p className="pt-0.5 font-mono text-[11px] uppercase tracking-[0.12em] text-ink-muted">
+                      {m.role === "user" ? "You" : m.source ? sourceLabel[m.source] : "Answer"}
+                    </p>
+                    <p className={`max-w-2xl text-pretty leading-relaxed ${m.role === "user" ? "font-medium text-ink" : "text-ink-soft"}`}>
                       {m.content}
-                    </Bubble>
-                  ))}
-                </AnimatePresence>
+                    </p>
+                  </div>
+                </motion.div>
+              ))}
+            </AnimatePresence>
 
-                {loading ? <Typing /> : null}
-                {error ? (
-                  <p className="text-sm text-red-400/90">{error}</p>
-                ) : null}
-              </div>
+            {loading ? (
+              <p className="font-mono text-xs text-ink-muted" role="status">
+                Thinking<span className="animate-pulse">…</span>
+              </p>
+            ) : null}
+            {error ? <p className="text-sm text-signal">{error}</p> : null}
+          </div>
 
-              <div className="border-t border-white/10 p-4">
-                <div className="mb-3 flex flex-wrap gap-2">
-                  {suggestedQuestions.map((q) => (
-                    <button
-                      key={q}
-                      type="button"
-                      onClick={() => ask(q)}
-                      disabled={loading}
-                      className="rounded-full border border-white/10 px-3 py-1 text-xs text-zinc-400 transition-colors hover:border-accent/50 hover:text-accent-strong disabled:opacity-40"
-                    >
-                      {q}
-                    </button>
-                  ))}
-                </div>
-
-                <form onSubmit={onSubmit} className="flex items-center gap-2">
-                  <label htmlFor="ask-input" className="sr-only">
-                    Ask a question about Nakul
-                  </label>
-                  <input
-                    id="ask-input"
-                    value={input}
-                    onChange={(e) => setInput(e.target.value)}
-                    placeholder="Ask about my experience…"
-                    autoComplete="off"
-                    maxLength={500}
-                    className="flex-1 rounded-full border border-white/10 bg-white/[0.03] px-4 py-2.5 text-sm text-zinc-100 placeholder:text-zinc-600 focus:border-accent/50 focus:outline-none"
-                  />
+          <div className={`p-4 md:p-5 ${hasTranscript ? "border-t border-rule" : ""}`}>
+            <p id="ask-suggestions" className="mb-3 font-mono text-[11px] uppercase tracking-[0.12em] text-ink-muted">
+              Try one
+            </p>
+            <ul aria-labelledby="ask-suggestions" className="mb-4 flex flex-wrap gap-2">
+              {suggestedQuestions.map((q) => (
+                <li key={q}>
                   <button
-                    type="submit"
-                    disabled={loading || !input.trim()}
-                    aria-label="Send question"
-                    className="grid h-10 w-10 shrink-0 place-items-center rounded-full bg-accent text-zinc-950 transition-colors hover:bg-accent-strong disabled:cursor-not-allowed disabled:opacity-40"
+                    type="button"
+                    onClick={() => ask(q)}
+                    disabled={loading}
+                    className="border border-rule px-3 py-1.5 text-left text-sm text-ink-soft transition-colors hover:border-ink hover:text-ink disabled:opacity-40"
                   >
-                    <PaperPlaneRight weight="fill" className="h-4 w-4" />
+                    {q}
                   </button>
-                </form>
-              </div>
-            </div>
-          </Reveal>
+                </li>
+              ))}
+            </ul>
+
+            <form
+              onSubmit={(e) => {
+                e.preventDefault();
+                ask(input);
+              }}
+              className="flex items-stretch border border-ink focus-within:outline focus-within:outline-2 focus-within:outline-offset-2 focus-within:outline-signal"
+            >
+              <label htmlFor="ask-input" className="sr-only">
+                Ask a question about Nakul
+              </label>
+              <input
+                id="ask-input"
+                value={input}
+                onChange={(e) => setInput(e.target.value)}
+                placeholder="Or ask your own question"
+                autoComplete="off"
+                maxLength={500}
+                className="min-w-0 flex-1 bg-transparent px-4 py-3 text-sm text-ink placeholder:text-ink-muted focus:outline-none"
+              />
+              <button
+                type="submit"
+                disabled={loading || !input.trim()}
+                className="inline-flex items-center gap-2 bg-ink px-4 text-sm font-medium text-paper transition-colors hover:bg-signal disabled:cursor-not-allowed disabled:opacity-40"
+              >
+                Ask <ArrowRight aria-hidden="true" weight="bold" className="h-4 w-4" />
+              </button>
+            </form>
+          </div>
         </div>
       </div>
-    </section>
-  );
-}
-
-function Bubble({
-  role,
-  reduce,
-  children,
-}: {
-  role: "user" | "assistant";
-  reduce: boolean | null;
-  children: React.ReactNode;
-}) {
-  const isUser = role === "user";
-  return (
-    <motion.div
-      initial={reduce ? false : { opacity: 0, y: 8 }}
-      animate={{ opacity: 1, y: 0 }}
-      transition={{ duration: 0.3, ease: [0.16, 1, 0.3, 1] }}
-      className={`flex gap-3 ${isUser ? "flex-row-reverse" : ""}`}
-    >
-      <div
-        className={`grid h-8 w-8 shrink-0 place-items-center rounded-full text-xs font-bold ${
-          isUser
-            ? "bg-white/10 text-zinc-300"
-            : "bg-accent text-zinc-950"
-        }`}
-      >
-        {isUser ? "You" : <Sparkle weight="fill" className="h-4 w-4" />}
-      </div>
-      <div
-        className={`max-w-[85%] text-pretty rounded-2xl px-4 py-2.5 text-sm leading-relaxed ${
-          isUser
-            ? "bg-accent/15 text-zinc-100"
-            : "bg-white/[0.04] text-zinc-200"
-        }`}
-      >
-        {children}
-      </div>
-    </motion.div>
-  );
-}
-
-function Typing() {
-  return (
-    <div className="flex gap-3">
-      <div className="grid h-8 w-8 shrink-0 place-items-center rounded-full bg-accent text-zinc-950">
-        <Sparkle weight="fill" className="h-4 w-4" />
-      </div>
-      <div className="flex items-center gap-1 rounded-2xl bg-white/[0.04] px-4 py-3.5">
-        {[0, 1, 2].map((i) => (
-          <span
-            key={i}
-            className="h-1.5 w-1.5 animate-bounce rounded-full bg-zinc-500"
-            style={{ animationDelay: `${i * 0.15}s` }}
-          />
-        ))}
-      </div>
-    </div>
+    </Section>
   );
 }

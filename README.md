@@ -1,4 +1,4 @@
-# Nakul Bukkawar — Full-Stack & GenAI Engineer Portfolio
+# Nakul Bukkawar · Backend & Full-Stack Engineer Portfolio
 
 <div align="center">
 
@@ -6,14 +6,13 @@
 [![TypeScript](https://img.shields.io/badge/TypeScript-5-3178C6?style=for-the-badge&logo=typescript&logoColor=white)](https://www.typescriptlang.org/)
 [![Tailwind CSS](https://img.shields.io/badge/Tailwind_CSS-v3-38B2AC?style=for-the-badge&logo=tailwind-css&logoColor=white)](https://tailwindcss.com/)
 [![Motion](https://img.shields.io/badge/Motion-Framer_Motion-black?style=for-the-badge&logo=framer&logoColor=white)](https://motion.dev/)
-[![WebGL](https://img.shields.io/badge/Graphics-WebGL_(cobe)-black?style=for-the-badge&logo=webgl&logoColor=white)](https://github.com/shuding/cobe)
 
 <p align="center">
-  <strong>An interactive developer portfolio with a cursor-reactive hero, a live AI assistant grounded on my real background, and a hand-built interactive WebGL globe.</strong>
+  <strong>A typographic, single-page portfolio: employer work first, side projects second, and an Ask endpoint that labels where each answer came from.</strong>
 </p>
 
 <p align="center">
-  Built by <strong><a href="https://github.com/NakS15">Nakul Bukkawar</a></strong> — Full-Stack & GenAI Engineer.
+  Built by <strong><a href="https://github.com/NakS15">Nakul Bukkawar</a></strong>, backend and full-stack engineer.
 </p>
 
 </div>
@@ -22,60 +21,60 @@
 
 ## ✦ Overview
 
-This is my personal portfolio: a single-page Next.js site that pairs clean
-backend-engineer presentation with hands-on GenAI and motion-design work. It
-doubles as a live demo of an AI assistant grounded on my real background
-(not a generic chatbot), and every interactive effect on the page — the
-smooth scroll, the 3D tilt cards, the drawing timeline, the WebGL globe — is
-hand-built rather than pulled from a template.
+This is my personal portfolio: a single-page Next.js site designed to read
+like an engineering dossier. It leads with numbers from production work,
+tells each employer's work once (grouped by product or client), and uses
+dark and light ink/paper themes with one signal colour. Motion is reserved
+for feedback and for revealing real information.
 
 ---
 
-## ✦ Key Features & Interactive Architecture
+## ✦ What's on the Page
 
-### 1. 🧲 Cursor-Reactive Hero
-- Canvas-based constellation field that drifts and links to nearby points,
-  leaning toward the cursor.
-- Magnetic buttons that pull toward the pointer on hover.
-- Renders a single static frame under `prefers-reduced-motion`.
+### 1. Hero and proof strip
+- Name, current role, availability and notice date up front, plus a
+  résumé download.
+- A short fact sheet for current and previous roles, languages and certs.
+- Four production numbers, each tagged with the company and client.
 
-### 2. 🪄 Ask My AI
-- A live, server-grounded assistant (`src/app/api/ask/route.ts`) that answers
-  questions about my real experience, backed by the Anthropic API /
-  OpenRouter.
-- Origin-matching, rate limiting, and a keyword content gate guard the
-  endpoint; a deterministic fallback keeps the demo working with zero API
-  key configured.
+### 2. Experience
+- One row per employer, with the work grouped by product (BMW) or client
+  (IBM). All resume-sourced numbers are visible without clicking.
 
-### 3. 🪟 Interactive Project Detail Modal
-- Glassmorphic modal with backdrop blur and a spring entrance, surfacing
-  resume-sourced highlights that don't fit on the card.
-- Keyboard-accessible (focus management, Escape to close) and scroll-locked
-  while open.
+### 3. Projects, stack and credentials
+- Side projects as accessible expandable rows with highlights, links and an
+  optional screenshot (TrellisLLM).
+- A plain stack table, certifications and education.
 
-### 4. 🌍 Interactive WebGL Globe
-- Autorotating, drag-to-spin globe ([`cobe`](https://github.com/shuding/cobe))
-  marking my home base in India alongside tech hubs across Europe and
-  beyond.
-- Physics-based release damping via Framer Motion's spring.
+### 4. Ask about my work
+- A server-side assistant (`src/app/api/ask/route.ts`) answers from a
+  written brief in `src/lib/bio.ts` via OpenRouter or the Anthropic API.
+- Each answer is labelled as a model answer, prewritten fallback, or out of
+  scope. Origin checks, rate limiting and a topic gate protect the endpoint.
 
-### 5. 🪞 3D Tilt Project Cards
-- Mouse-driven `perspective` / `rotateX` / `rotateY` tilt with a radial
-  spotlight following the cursor.
-- Cards scatter on scroll-in and settle into place, replaying every time
-  they re-enter view.
+### 5. Contact
+- Large email link with copy-to-clipboard, the résumé PDF, profiles, and
+  live Nagpur time for remote teams.
 
-### 6. 📈 Scroll-Linked Timeline & Counters
-- The career timeline draws itself in as you scroll, tied directly to
-  scroll progress.
-- Stats count up from zero on every scroll-in, with fractional precision so
-  even whole-number stats read as genuinely counting rather than jumping.
+---
 
-### 7. ☄️ Smooth Scroll & Ambient Motion
-- Site-wide inertia scrolling via [Lenis](https://github.com/darkroomengineering/lenis).
-- A 3D-tilted logo marquee, an animated "Backend ↔ GenAI" beam, and a subtle
-  meteor accent round out the motion language — all respecting
-  reduced-motion preferences.
+## ✦ Interaction Details
+
+- **Theme wipe**: dark by default, with a light theme; the toggle reveals the
+  next theme in a circle from the button via the View Transitions API, and
+  the choice is remembered.
+- **Interactive headline**: hovering or tapping "payments", "import
+  forecasting" or "compliance data" shows the system behind it and lights up
+  the matching hero metrics.
+- **Odometer metrics**: hero numbers roll digit by digit into place when they
+  scroll into view; without JS they render as plain final values.
+- **Decoded labels, toasts and collapse**: section labels decode on first view,
+  copy and résumé actions use a stacked toast with a drawn checkmark, and
+  clearing the Ask transcript collapses each entry.
+- **Scale-up screenshot**: the TrellisLLM screenshot grows into place as it
+  scrolls toward the centre of the viewport.
+
+All of these collapse to instant changes under `prefers-reduced-motion`.
 
 ---
 
@@ -83,33 +82,41 @@ hand-built rather than pulled from a template.
 
 | Domain | Technology | Description |
 |---|---|---|
-| **Framework** | [Next.js 14](https://nextjs.org/) (App Router) | Server-rendered React with a server-only `/api/ask` route |
+| **Framework** | [Next.js 14](https://nextjs.org/) (App Router) | Static page plus a server-only `/api/ask` route |
 | **Language** | TypeScript | End-to-end type safety |
-| **Styling** | Tailwind CSS 3 | Utility-first styling, single accent color defined once |
-| **Motion** | [Framer Motion](https://www.framer.com/motion/) + [Lenis](https://github.com/darkroomengineering/lenis) | Scroll-linked animation, inertia smooth scroll |
-| **3D / WebGL** | [cobe](https://github.com/shuding/cobe) | Lightweight WebGL globe, no Three.js required |
-| **AI** | Anthropic SDK + OpenRouter | Grounded Q&A over a hand-written bio, with a deterministic fallback |
+| **Styling** | Tailwind CSS 3 | Paper, ink, rule and signal colour tokens |
+| **Type** | IBM Plex Sans + IBM Plex Mono | Loaded with `next/font` |
+| **Motion** | [Framer Motion](https://www.framer.com/motion/) | Subtle reveals and expandable project rows |
+| **AI** | Anthropic SDK + OpenRouter | Q&A over a hand-written bio, with a deterministic fallback |
 | **Rate limiting** | Upstash Redis (optional) | Distributed limiter with an in-memory fallback |
-| **Icons** | [Phosphor Icons](https://phosphoricons.com/) | Consistent icon set across the UI |
+| **Icons** | [Phosphor Icons](https://phosphoricons.com/) | Small set of functional icons |
 
 ---
 
-## ✦ Featured Projects
+## ✦ What's Covered
 
-The portfolio showcases real production and personal work:
+Employer work (in `experience`):
 
-- **FASTAG transactions platform** (IBM): High-throughput payment backend for
-  HDFC Bank, 2M+ daily transactions.
-- **Telecom and healthcare modernization** (IBM): Enterprise integrations for
-  AT&T and Horizon BCBS.
-- **BMW carbon footprint platform** (BMW TechWorks India): Microservices for
-  sustainability and carbon accounting.
+- **BMW TechWorks India**: MATCHA Compliance Data Platform, CO2MOS Importer
+  Platform, and the Importer Prognose Tool (global import forecasting).
+- **IBM**: Bestseller India's Fabric.ai data platform, HDFC Bank FASTAG
+  migration (2M+ daily transactions), AT&T's Common Test Platform, and
+  Horizon BCBS healthcare APIs.
+
+Side projects (in `projects`):
+
 - **RAG knowledge engine**: Retrieval-augmented generation over PostgreSQL +
   pgvector, grounded on the Anthropic API.
-- **MCP tool server**: A working Model Context Protocol server exposing
-  typed tools to LLM clients.
+- **MCP tool server**: A Model Context Protocol server exposing a custom
+  tool to an LLM client.
+- **TrellisLLM**: A multi-provider LLM gateway (Groq, Gemini, OpenRouter)
+  with tier routing, prompt-injection guardrails, and Redis + pgvector
+  caching (in progress).
+- **Kissan DocCheck**: A crop-insurance document checker that extracts
+  fields with a local vision LLM and runs deterministic checks after human
+  verification (demo uses fictional data).
 - **Saree marketplace MVP**: Full-stack multi-vendor marketplace with
-  separate customer/vendor/admin roles and real Razorpay checkout (React,
+  separate customer/vendor/admin roles and Razorpay checkout (React,
   Node.js, MongoDB).
 
 ---
@@ -121,7 +128,7 @@ portfolio/
 ├── src/
 │   ├── app/
 │   │   ├── page.tsx            # Single-page layout, section composition
-│   │   ├── layout.tsx          # Root layout, fonts, SmoothScroll mount
+│   │   ├── layout.tsx          # Root layout, fonts, metadata, JSON-LD
 │   │   └── api/ask/route.ts    # Server-only AI endpoint
 │   ├── components/              # One component per section/effect
 │   └── lib/
@@ -129,7 +136,7 @@ portfolio/
 │       ├── bio.ts              # AI grounding context + fallback answers
 │       └── rateLimit.ts        # Upstash-backed / in-memory rate limiter
 ├── public/                      # Resumes, logos, static assets
-└── tailwind.config.ts            # Theme tokens + custom keyframes
+└── tailwind.config.ts            # Paper, ink, rule and signal tokens
 ```
 
 ---
@@ -164,8 +171,9 @@ npm start
 
 ## ✦ Make It Yours (One File)
 
-Almost everything personal lives in **`src/lib/site.config.ts`** — name,
-role, headline, stats, stack, experience, projects, certifications, and
+Almost everything personal lives in **`src/lib/site.config.ts`**: name,
+role, headline, proof numbers, stack, experience, projects, education,
+certifications, and
 social links all live there. The AI grounding text lives in
 **`src/lib/bio.ts`**.
 
@@ -173,9 +181,9 @@ social links all live there. The AI grounding text lives in
 
 ## ✦ Environment Variables
 
-The "Ask my AI" demo calls a **server** route; your API key never touches
+The "Ask about my work" demo calls a **server** route; your API key never touches
 the browser. Copy `.env.example` to `.env.local` to enable real AI answers
-(optional — without a key, the demo runs on curated fallback answers so it
+(optional; without a key, the demo runs on curated fallback answers so it
 never looks broken):
 
 ```bash
@@ -195,7 +203,7 @@ is tried first if set.
 ## ✦ Deployment
 
 - **Vercel** (recommended): import the repo at
-  [vercel.com/new](https://vercel.com/new) — framework preset Next.js is
+  [vercel.com/new](https://vercel.com/new); the Next.js framework preset is
   auto-detected.
 - Add environment variables under Project → Settings → Environment
   Variables, then deploy.
@@ -209,17 +217,17 @@ is tried first if set.
 - **Portfolio**: [nakulbukkawar-portfolio.vercel.app](https://nakulbukkawar-portfolio.vercel.app/)
 - **GitHub**: [@NakS15](https://github.com/NakS15)
 - **LinkedIn**: [in/nakul-bukkawar](https://www.linkedin.com/in/nakul-bukkawar-115a89204/)
-- **Credly**: [AWS + GCP badges](https://www.credly.com/users/nakul-bukkawar)
+- **Credly**: [AWS, GCP & Azure badges](https://www.credly.com/users/nakul-bukkawar)
 - **Email**: [nakulbukkawar07@gmail.com](mailto:nakulbukkawar07@gmail.com)
 
 ---
 
 ## ✦ Notes
 
-- **Accessibility & motion**: every animation respects
-  `prefers-reduced-motion`; the canvas renders a single static frame and
-  transitions collapse to instant.
-- **Brand logos** in the stack marquee hide themselves automatically if a
-  logo file is missing, so a broken slug never leaves a broken image.
-- **Single accent color** is defined in `tailwind.config.ts`
-  (`colors.accent`) — change it there and it updates everywhere.
+- **Accessibility & motion**: project rows use real buttons with
+  `aria-expanded`, the page has a skip link, and motion collapses under
+  `prefers-reduced-motion`.
+- **Private work**: employer and client projects are marked as private
+  codebases instead of linking to repositories that cannot be shared.
+- **Theme tokens** live in `tailwind.config.ts`: `paper`, `ink`, `rule`, and
+  the sparingly used `signal` colour.

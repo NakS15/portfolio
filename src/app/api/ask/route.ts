@@ -137,6 +137,19 @@ const PROFILE_HINTS = [
   "projects",
   "work",
   "career",
+  "start",
+  "notice",
+  "availab",
+  "join",
+  "llm",
+  "trellis",
+  "importer",
+  "matcha",
+  "co2mos",
+  "doccheck",
+  "kissan",
+  "fabric.ai",
+  "graphql",
 ];
 
 function validateQuestion(question: string): { ok: boolean; message?: string } {
@@ -193,7 +206,7 @@ function validateQuestion(question: string): { ok: boolean; message?: string } {
 function fallback(question: string): string {
   const hit = fallbackAnswers.find((f) => f.match.test(question));
   if (hit) return hit.answer;
-  return "Happy to help. I can speak to Nakul's backend experience, his GenAI work (RAG, MCP, and agents), his time at BMW and IBM, and why he's a fit for remote and hybrid roles. For anything specific, email him at nakulbukkawar07@gmail.com.";
+  return "I can answer questions about Nakul's work at BMW and IBM, his LLM side projects (RAG, MCP, TrellisLLM), his stack and his availability. For anything else, email him at nakulbukkawar07@gmail.com.";
 }
 
 export async function POST(req: Request) {
