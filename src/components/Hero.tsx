@@ -1,8 +1,6 @@
 "use client";
 
 import { Fragment, useState } from "react";
-import Odometer from "./Odometer";
-import { useToast } from "./Toaster";
 import { site } from "@/lib/site.config";
 
 const current = site.experience[0];
@@ -30,24 +28,29 @@ function InteractiveHeadline({ active, onActive }: { active: Term | null; onActi
     >
       {parts.map((part, i) => {
         const term = terms.find((t) => t.term === part);
-        if (!term) return <Fragment key={i}>{part}</Fragment>;
+        // Punctuation right after a phrase is rendered with it, so a line never starts with a comma.
+        const prev = terms.some((t) => t.term === parts[i - 1]) ? part.match(/^[,.;:]/)?.[0] ?? "" : "";
+        if (!term) return <Fragment key={i}>{part.slice(prev.length)}</Fragment>;
         const on = active?.term === term.term;
+        const trailing = parts[i + 1]?.match(/^[,.;:]/)?.[0] ?? "";
         return (
-          <button
-            key={i}
-            type="button"
-            aria-pressed={on}
-            aria-describedby="headline-note"
-            onMouseEnter={() => onActive(term)}
-            onFocus={() => onActive(term)}
-            onBlur={() => onActive(null)}
-            onClick={() => onActive(on ? null : term)}
-            className={`inline cursor-help text-left underline decoration-dotted decoration-2 underline-offset-[0.18em] transition-colors ${
-              on ? "text-signal decoration-signal" : "decoration-ink-faint hover:text-signal"
-            }`}
-          >
-            {part}
-          </button>
+          <span key={i} className="whitespace-nowrap">
+            <button
+              type="button"
+              aria-pressed={on}
+              aria-describedby="headline-note"
+              onMouseEnter={() => onActive(term)}
+              onFocus={() => onActive(term)}
+              onBlur={() => onActive(null)}
+              onClick={() => onActive(on ? null : term)}
+              className={`inline cursor-help text-left underline decoration-dotted decoration-2 underline-offset-[0.18em] transition-colors ${
+                on ? "text-signal decoration-signal" : "decoration-ink-faint hover:text-signal"
+              }`}
+            >
+              {part}
+            </button>
+            {trailing}
+          </span>
         );
       })}
     </p>
@@ -56,10 +59,9 @@ function InteractiveHeadline({ active, onActive }: { active: Term | null; onActi
 
 export default function Hero() {
   const [active, setActive] = useState<Term | null>(null);
-  const notify = useToast();
 
   return (
-    <section aria-labelledby="hero-title" className="mx-auto max-w-container px-5 pb-14 pt-8 md:px-8 md:pb-20 md:pt-12">
+    <section aria-labelledby="hero-title" className="mx-auto max-w-container px-5 pb-6 pt-8 md:px-8 md:pb-8 md:pt-12">
       <div className="flex flex-wrap items-center justify-between gap-x-6 gap-y-2 font-mono text-xs uppercase tracking-[0.12em] text-ink-muted">
         <span>{site.location} · UTC+5:30</span>
         <span className="inline-flex items-baseline gap-2 text-ink">
@@ -92,17 +94,16 @@ export default function Hero() {
                 <span className="text-signal">{active.where}</span> · {active.system}: {active.detail}
               </>
             ) : (
-              <>Hover or tap an underlined phrase to see the system behind it.</>
+              <span className="sr-only">Each underlined phrase shows the system behind it.</span>
             )}
           </p>
-          <p className="mt-5 max-w-xl text-pretty text-base leading-relaxed text-ink-muted md:text-lg">
+          <p className="mt-3 max-w-xl text-pretty text-base leading-relaxed text-ink-muted md:text-lg">
             {site.subhead}
           </p>
           <div className="mt-7 flex flex-wrap items-center gap-x-6 gap-y-3 text-sm">
             <a
               href={resume.href}
               download
-              onClick={() => notify("Résumé downloading", resume.href.slice(1))}
               className="inline-flex items-center gap-2 bg-ink px-4 py-2.5 font-medium text-paper transition-colors hover:bg-signal"
             >
               Download résumé <span aria-hidden="true">↓</span>
@@ -143,7 +144,7 @@ export default function Hero() {
               className={`absolute inset-x-0 -top-px h-0.5 origin-left bg-signal transition-transform duration-300 ${lit ? "scale-x-100" : "scale-x-0"}`}
             />
             <div className="tabular text-[2rem] font-semibold leading-none tracking-[-0.04em] md:text-5xl">
-              <Odometer value={p.value} />
+              {p.value}
             </div>
             <p className="mt-3 max-w-[16rem] text-[13px] leading-snug text-ink-soft md:text-sm">{p.label}</p>
             <p className="mt-3 font-mono text-[11px] uppercase tracking-[0.12em] text-ink-muted">{p.source}</p>

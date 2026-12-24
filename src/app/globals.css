@@ -35,7 +35,7 @@
 
 html {
   scroll-behavior: smooth;
-  scroll-padding-top: 4.5rem;
+  scroll-padding-top: 6.5rem;
   -webkit-text-size-adjust: 100%;
 }
 
@@ -68,17 +68,6 @@ body {
 ::view-transition-new(root) {
   animation: none;
   mix-blend-mode: normal;
-}
-
-/* Odometer: strips start at zero once JS is present, then roll to their digit. */
-.odo-strip {
-  transform: translateY(calc(var(--digit) * -1em));
-  transition: transform 1.4s cubic-bezier(0.2, 0.8, 0.2, 1);
-  transition-delay: var(--delay, 0ms);
-}
-.js .odo:not(.odo-run) .odo-strip {
-  transform: translateY(0);
-  transition: none;
 }
 
 /* Checkmark draw: the path length is normalised to 1 with pathLength="1". */

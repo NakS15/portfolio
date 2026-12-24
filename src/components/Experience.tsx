@@ -3,7 +3,7 @@ import { site } from "@/lib/site.config";
 
 export default function Experience() {
   return (
-    <Section id="experience" number="01" label="Experience" title="Since June 2022, at two companies.">
+    <Section id="experience" label="Experience" title="Since June 2022, at two companies.">
       <ol className="border-b border-rule">
         {site.experience.map((job) => {
           const current = job.period.includes("Present");

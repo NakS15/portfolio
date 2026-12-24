@@ -44,7 +44,15 @@ export default function Connect() {
   }
 
   return (
-    <Section id="contact" number="06" label="Contact" title="Hiring for backend, full-stack or LLM platform work?">
+    <Section
+      id="contact"
+      label="Contact"
+      title={
+        <>
+          Hiring for backend, <span className="whitespace-nowrap">full-stack</span> or LLM platform work?
+        </>
+      }
+    >
       <div className="grid gap-12 md:grid-cols-12 md:gap-x-8">
         <div className="md:col-span-9 md:col-start-4">
           <p className="max-w-xl text-pretty text-lg leading-relaxed text-ink-muted">
@@ -67,7 +75,6 @@ export default function Connect() {
               {copied ? <AnimatedCheck className="h-3.5 w-3.5 text-signal" /> : <Copy aria-hidden="true" className="h-3.5 w-3.5" />}
               {copied ? "Copied" : "Copy"}
             </button>
-            <span className="sr-only" aria-live="polite">{copied ? "Email address copied" : ""}</span>
           </div>
 
           <div className="mt-14 grid gap-10 border-t border-rule-strong pt-6 sm:grid-cols-3">
@@ -79,7 +86,6 @@ export default function Connect() {
                     <a
                       href={r.href}
                       download
-                      onClick={() => notify("Résumé downloading", r.href.slice(1))}
                       className="link-rule font-medium"
                     >
                       Download PDF ↓

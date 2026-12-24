@@ -2,6 +2,14 @@
 const nextConfig = {
   reactStrictMode: true,
   poweredByHeader: false,
+  // Old résumé URLs may still be in emails and job applications.
+  async redirects() {
+    return ["/Nakul-Bukkawar-GenAI.pdf", "/Nakul-Bukkawar-FullStack.pdf"].map((source) => ({
+      source,
+      destination: "/Nakul-Bukkawar-Resume.pdf",
+      permanent: true,
+    }));
+  },
   async headers() {
     return [
       {

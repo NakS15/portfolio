@@ -49,9 +49,8 @@ export const viewport: Viewport = {
   themeColor: "#11100d",
 };
 
-// Runs before paint: applies the saved theme (dark by default) and marks JS as
-// available so progressive animations can start from their initial state.
-const themeScript = `(function(){try{var d=document.documentElement,t=localStorage.getItem("theme");d.classList.toggle("dark",t!=="light");d.classList.add("js");var m=document.querySelector('meta[name="theme-color"]');if(m)m.setAttribute("content",t==="light"?"#f3f0e8":"#11100d")}catch(e){}})();`;
+// Runs before paint: applies the saved theme (dark by default).
+const themeScript = `(function(){try{var d=document.documentElement,t=localStorage.getItem("theme");d.classList.toggle("dark",t!=="light");var m=document.querySelector('meta[name="theme-color"]');if(m)m.setAttribute("content",t==="light"?"#f3f0e8":"#11100d")}catch(e){}})();`;
 
 const personSchema = {
   "@context": "https://schema.org",

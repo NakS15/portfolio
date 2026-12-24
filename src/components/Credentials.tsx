@@ -7,7 +7,6 @@ export default function Credentials() {
   return (
     <Section
       id="credentials"
-      number="05"
       label="Credentials"
       title="Certifications and education."
       aside={

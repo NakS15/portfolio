@@ -146,6 +146,7 @@ const PROFILE_HINTS = [
   "importer",
   "matcha",
   "co2mos",
+  "architect",
   "doccheck",
   "kissan",
   "fabric.ai",

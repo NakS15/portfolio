@@ -68,7 +68,7 @@ export default function AskAI() {
   const hasTranscript = messages.length > 0 || loading || Boolean(error) || clearing;
 
   return (
-    <Section id="ask" number="04" label="Ask" title="Ask about my work.">
+    <Section id="ask" label="Ask" title="Ask about my work.">
       <div className="grid gap-8 md:grid-cols-12 md:gap-x-8">
         <p className="text-pretty text-sm leading-relaxed text-ink-muted md:col-span-3">
           Answers come from a written brief of my experience. Each reply is marked as a model answer

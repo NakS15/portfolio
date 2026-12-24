@@ -5,7 +5,6 @@ import Image from "next/image";
 import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
 import { ArrowUpRight, Plus } from "@phosphor-icons/react";
 import Section from "./Section";
-import ScaleReveal from "./ScaleReveal";
 import { site, type Project } from "@/lib/site.config";
 
 function slug(title: string) {
@@ -135,18 +134,17 @@ function ProjectRow({
               </div>
               {project.image ? (
                 <figure className="md:col-span-10 md:col-start-2">
-                  <ScaleReveal>
-                  <div className="border border-rule-strong bg-[#0d0c0a] p-1.5">
+                  {/* Capped at the screenshot's own width so its UI text never gets upscaled. */}
+                  <div className="border border-rule-strong bg-[#0d0c0a] p-1.5" style={{ maxWidth: project.image.width + 14 }}>
                     <Image
                       src={project.image.src}
                       alt={project.image.alt}
                       width={project.image.width}
                       height={project.image.height}
-                      sizes="(min-width: 1024px) 860px, 100vw"
+                      sizes={`(min-width: 1024px) ${project.image.width}px, 100vw`}
                       className="h-auto w-full"
                     />
                   </div>
-                  </ScaleReveal>
                   {project.image.caption ? (
                     <figcaption className="mt-3 font-mono text-xs text-ink-muted">{project.image.caption}</figcaption>
                   ) : null}
@@ -175,7 +173,6 @@ export default function Work() {
   return (
     <Section
       id="projects"
-      number="02"
       label="Projects"
       title="Side projects, each with public code or a live demo."
     >

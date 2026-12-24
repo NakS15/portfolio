@@ -86,7 +86,7 @@ export const site = {
     },
     {
       term: "import forecasting",
-      system: "Importer Prognose Tool",
+      system: "CO2MOS Importer Platform",
       detail: "Quarkus microservices and Angular, 35% faster after caching work",
       where: "BMW",
       proof: [2],
@@ -100,7 +100,7 @@ export const site = {
     },
   ],
   subhead:
-    "Full Stack Developer at BMW TechWorks India since June 2025. Before that, IBM from 2022 to 2025 on client systems for HDFC Bank, AT&T and Horizon BCBS. Outside work I build LLM tooling, including TrellisLLM, a model gateway with semantic caching.",
+    "At IBM I led the zero-downtime migration of HDFC Bank's FASTAG backend from a C# monolith to Java microservices. Outside work I build LLM tooling, including TrellisLLM, a model gateway with semantic caching.",
   description:
     "Backend and full-stack engineer at BMW TechWorks India, previously IBM (HDFC Bank, AT&T, Horizon BCBS). Java, TypeScript, Python.",
 
@@ -149,8 +149,8 @@ export const site = {
   // Numbers shown in the hero. Each one comes from a resume bullet below.
   proof: [
     { value: "2M+", label: "FASTAG transactions a day through HDFC Bank's backend", source: "IBM · HDFC Bank" },
-    { value: "50%", label: "lower response times after a PostgreSQL schema redesign", source: "IBM · HDFC Bank" },
-    { value: "35%", label: "performance gain on the Importer Prognose Tool from caching and domain-driven design", source: "BMW" },
+    { value: "50%", label: "faster responses after the FASTAG migration, validated by load testing", source: "IBM · HDFC Bank" },
+    { value: "35%", label: "performance gain on BMW's CO2MOS importer platform from caching and domain-driven design", source: "BMW" },
     { value: "85%", label: "test coverage on AT&T's Common Test Platform, up from 45%", source: "IBM · AT&T" },
   ],
 
@@ -164,11 +164,11 @@ export const site = {
   stack: [
     { group: "Languages", items: ["Java", "Python", "TypeScript", "JavaScript", "Bash"] },
     { group: "Backend", items: ["Quarkus", "Spring Boot", "Node.js", "FastAPI", "Flask", "Django", "GraphQL", "Mutiny"] },
-    { group: "Frontend", items: ["Angular", "RxJS / NgRx", "React", "Next.js"] },
+    { group: "Frontend", items: ["Angular", "RxJS", "NgRx", "React", "Next.js"] },
     { group: "Data & Messaging", items: ["PostgreSQL", "pgvector", "Oracle", "MySQL", "MongoDB", "Redis", "BigQuery", "Flyway", "Kafka", "RabbitMQ"] },
     { group: "Cloud & DevOps", items: ["GCP", "AWS", "Azure", "Docker", "Kubernetes", "GitHub Actions", "GitLab CI", "Jenkins"] },
-    { group: "Testing & Security", items: ["JUnit", "REST Assured", "Playwright", "Jasmine / Karma", "RBAC", "AES-256-GCM", "Audit logging"] },
-    { group: "GenAI & ML", items: ["Anthropic API", "RAG", "MCP", "LLM routing & caching", "LangGraph", "Ollama", "Pandas / NumPy"] },
+    { group: "Testing & Security", items: ["JUnit", "REST Assured", "Playwright", "Jasmine", "Karma", "RBAC", "AES-256-GCM", "Audit logging"] },
+    { group: "GenAI & ML", items: ["Anthropic API", "RAG", "MCP", "LLM routing & caching", "LangGraph", "Ollama", "Pandas", "NumPy"] },
   ],
 
   experience: [
@@ -188,20 +188,15 @@ export const site = {
           ],
         },
         {
-          name: "CO2MOS Importer Platform",
+          name: "CO2MOS Importer Platform (Importer Prognose Tool)",
           note: "Jun 2025 - Jul 2026 · Angular, Quarkus/Java",
           points: [
-            "Designed a rule-based matching algorithm in Java that scores component pairs by weighted similarity, replacing manual SME lookup for most records.",
-            "Removed N+1 query patterns with bulk-fetch REST endpoints to cut per-vehicle load times; owns Flyway migrations, Docker Compose environments and GitHub Actions CI/CD.",
-            "Prototyped an LLM-first mapping pipeline on the Anthropic API (Claude) with a deterministic rule-based fallback and a two-stage human review step.",
-          ],
-        },
-        {
-          name: "Importer Prognose Tool",
-          note: "Aug 2025 - May 2026",
-          points: [
+            "Designed the architecture end to end from a problem statement and took it to production, where it is still in use.",
             "Built Quarkus microservices and REST APIs on PostgreSQL with reactive data flows (Mutiny, RxJS); improved performance by 35% through caching and domain-driven design.",
-            "Kept code coverage above 85% with JUnit, Jasmine and Karma; GitLab CI/CD and Docker for delivery.",
+            "Designed a rule-based matching algorithm in Java that scores component pairs by weighted similarity, replacing manual SME lookup for most records.",
+            "Removed N+1 query patterns with bulk-fetch REST endpoints to cut per-vehicle load times; owned Flyway migrations, Docker Compose environments and GitHub Actions CI/CD.",
+            "Prototyped an LLM-first mapping pipeline on the Anthropic API (Claude) with a deterministic rule-based fallback and a two-stage human review step.",
+            "Kept code coverage above 85% with JUnit, Jasmine and Karma.",
           ],
         },
       ],
@@ -217,7 +212,8 @@ export const site = {
           name: "Bestseller India",
           note: "Fabric.ai data platform · 2025",
           points: [
-            "Built the Pandas/NumPy feature pipeline for a demand-forecasting model and served it through Python Cloud Functions (model training was owned by data science).",
+            "Architect and developer: designed the codebase structure, how services handled the data, and how the demand-forecasting prediction API worked.",
+            "Built the Pandas/NumPy feature pipeline for the model and served it through Python Cloud Functions (model training was owned by data science).",
             "Set up a GCP API Gateway in front of 15+ microservices, and a Cloud Filestore + GCS storage design that cut infrastructure costs by 40%.",
           ],
         },
@@ -225,9 +221,10 @@ export const site = {
           name: "HDFC Bank",
           note: "FASTAG migration · 2024",
           points: [
-            "Led the migration of a legacy C# monolith to Java/Quarkus microservices serving 2M+ transactions a day, with zero downtime and full backward compatibility.",
-            "50% faster responses and 3x throughput, validated by load testing; PostgreSQL schema redesign with rollback procedures and no data loss.",
-            "RabbitMQ async messaging and circuit breakers; uptime reached 99.95% and incident response time fell 70%.",
+            "Migrated a legacy C# monolith to Java/Quarkus microservices serving 2M+ transactions a day, with zero downtime and full backward compatibility; 50% faster responses and 3x throughput, validated by load testing.",
+            "Took over a departing senior developer's half of an epic and delivered it before a replacement joined.",
+            "Led the PostgreSQL schema redesign, data validation and performance tuning, with rollback procedures and no data loss.",
+            "Compared Kafka and RabbitMQ against the real workload, then built async messaging on RabbitMQ with circuit breakers.",
           ],
         },
         {
@@ -235,15 +232,15 @@ export const site = {
           note: "Common Test Platform · 2023",
           points: [
             "Replaced manual testing with an automated framework (REST Assured, JUnit, Drools), raising coverage from 45% to 85% and cutting test cycles by 65%.",
-            "Automated provisioning with Bash and Jenkins, saving 200+ hours of manual work a month.",
+            "Automated provisioning workflows with Bash and Jenkins.",
           ],
         },
         {
           name: "Horizon BCBS",
           note: "Healthcare APIs · 2022-2023",
           points: [
-            "Cut daily production errors from 150+ to under 2 and response times by 60% with caching, query tuning and connection pooling.",
-            "Built Spring Boot, Kafka and MongoDB services for 10x traffic growth; Splunk dashboards reduced MTTR by 70%.",
+            "Supported healthcare APIs in production: reduced recurring errors and response times through debugging, caching, query tuning and connection pooling.",
+            "Built Spring Boot, Kafka and MongoDB services and Splunk dashboards for monitoring.",
           ],
         },
       ],

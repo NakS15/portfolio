@@ -37,9 +37,11 @@ for feedback and for revealing real information.
 - A short fact sheet for current and previous roles, languages and certs.
 - Four production numbers, each tagged with the company and client.
 
-### 2. Experience
+### 2. Experience and story
 - One row per employer, with the work grouped by product (BMW) or client
   (IBM). All resume-sourced numbers are visible without clicking.
+- A short first-person write-up of the FASTAG migration and how it led to
+  architecture work at Bestseller India and BMW, with a small timeline.
 
 ### 3. Projects, stack and credentials
 - Side projects as accessible expandable rows with highlights, links and an
@@ -63,18 +65,17 @@ for feedback and for revealing real information.
 - **Theme wipe**: dark by default, with a light theme; the toggle reveals the
   next theme in a circle from the button via the View Transitions API, and
   the choice is remembered.
-- **Interactive headline**: hovering or tapping "payments", "import
+- **Interactive headline**: hovering, focusing or tapping "payments", "import
   forecasting" or "compliance data" shows the system behind it and lights up
   the matching hero metrics.
-- **Odometer metrics**: hero numbers roll digit by digit into place when they
-  scroll into view; without JS they render as plain final values.
-- **Decoded labels, toasts and collapse**: section labels decode on first view,
-  copy and résumé actions use a stacked toast with a drawn checkmark, and
-  clearing the Ask transcript collapses each entry.
-- **Scale-up screenshot**: the TrellisLLM screenshot grows into place as it
-  scrolls toward the centre of the viewport.
+- **Toasts and collapse**: copying the email shows a toast with a drawn
+  checkmark, and clearing the Ask transcript collapses each entry.
 
-All of these collapse to instant changes under `prefers-reduced-motion`.
+Metrics, section labels and the TrellisLLM screenshot are deliberately static:
+numbers that roll or text that scrambles can be read or screenshotted
+mid-animation, which is the wrong trade for facts a recruiter is checking.
+
+All motion collapses to instant changes under `prefers-reduced-motion`.
 
 ---
 
@@ -97,8 +98,8 @@ All of these collapse to instant changes under `prefers-reduced-motion`.
 
 Employer work (in `experience`):
 
-- **BMW TechWorks India**: MATCHA Compliance Data Platform, CO2MOS Importer
-  Platform, and the Importer Prognose Tool (global import forecasting).
+- **BMW TechWorks India**: MATCHA Compliance Data Platform and the CO2MOS
+  Importer Platform (Importer Prognose Tool).
 - **IBM**: Bestseller India's Fabric.ai data platform, HDFC Bank FASTAG
   migration (2M+ daily transactions), AT&T's Common Test Platform, and
   Horizon BCBS healthcare APIs.
@@ -224,6 +225,12 @@ is tried first if set.
 
 ## ✦ Notes
 
+- **Sharing & SEO**: a generated Open Graph image (`src/app/opengraph-image.tsx`),
+  `robots.txt`, `sitemap.xml`, JSON-LD person data, and a styled 404 page.
+- **Old résumé links**: `/Nakul-Bukkawar-GenAI.pdf` and
+  `/Nakul-Bukkawar-FullStack.pdf` permanently redirect to the current résumé.
+- **Navigation**: the nav highlights the section in view, shows reading
+  progress, and adds a scrollable section row on mobile.
 - **Accessibility & motion**: project rows use real buttons with
   `aria-expanded`, the page has a skip link, and motion collapses under
   `prefers-reduced-motion`.
